@@ -22,6 +22,9 @@ def simplex_view(request):
                 A.append(list(map(float, constraint_coeffs)))
                 b.append(rhs_value)
 
+            if len(c) != num_vars or any(len(row) != num_vars for row in A):
+                raise ValueError("The number of coefficients must match the declared number of variables.")
+
             # Récupérer le type d'optimisation (maximiser ou minimiser)
             optimization_type = request.POST['optimization_type']
 
@@ -42,10 +45,9 @@ def simplex_view(request):
                 iteration['non_basic_vars'] = [
                     (var, 0.0) for var in iteration['non_basic_vars']
                 ]
-                # Calculer la valeur objectif finale
-                objective_value = iterations[-1]['tableau'][0, -1] if optimization_type == 'max' else -iterations[-1]['tableau'][0, -1]
-
-                final_values_filtered = {var: value for var, value in final_values.items() if var.startswith('x')}
+            # Calculate the objective directly, including zero-pivot solutions.
+            final_values_filtered = {var: value for var, value in final_values.items() if var.startswith('x')}
+            objective_value = sum(coefficient * final_values[f"x{i + 1}"] for i, coefficient in enumerate(c))
 
             # Créer le contexte pour le template
             context = {
