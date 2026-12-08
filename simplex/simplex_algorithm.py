@@ -11,6 +11,15 @@
 #     return tableau, [f"x{i+1}" for i in range(num_vars)], [f"e{i+1}" for i in range(num_constraints)]
 
 # def simplex(c, A, b, optimization_type='max'):
+    if optimization_type not in ("max", "min"):
+        raise ValueError("Optimization type must be 'max' or 'min'.")
+    c, A, b = np.asarray(c, dtype=float), np.asarray(A, dtype=float), np.asarray(b, dtype=float)
+    if c.ndim != 1 or b.ndim != 1 or not c.size or not b.size or A.shape != (b.size, c.size):
+        raise ValueError("Inconsistent objective and constraint dimensions.")
+    if not all(np.isfinite(arr).all() for arr in (c, A, b)):
+        raise ValueError("All coefficients must be finite.")
+    if np.any(b < 0):
+        raise ValueError("Negative right-hand sides require a Phase I method, which is not supported.")
 #     num_vars = len(c)
 #     num_constraints = len(A)
 #     tableau, variable_names, slack_names = initialize_simplex(c, A, b, optimization_type)
