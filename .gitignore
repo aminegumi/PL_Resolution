@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+db.sqlite3
+.coverage
+.pytest_cache/
+.idea/
+.vscode/
