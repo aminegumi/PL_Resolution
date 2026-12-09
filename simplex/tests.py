@@ -45,3 +45,34 @@ class SimplexTests(SimpleTestCase):
         context = render.call_args.args[2]
         self.assertEqual(context["objective_value"], 0)
         self.assertEqual(context["final_values"]["x1"], 0)
+
+
+class ReferenceSolverTests(SimpleTestCase):
+    def test_seeded_bounded_problems_against_highs(self):
+        import numpy as np
+        from scipy.optimize import linprog
+
+        rng = np.random.default_rng(42)
+        for dimension in (2, 3, 5):
+            for case in range(10):
+                # x <= upper bounds ensures boundedness; x=0 is feasible.
+                upper = rng.uniform(1, 10, dimension)
+                A = np.vstack([np.eye(dimension), rng.uniform(-2, 5, (4, dimension))])
+                b = np.concatenate([upper, rng.uniform(1, 20, 4)])
+                c = rng.uniform(-5, 5, dimension)
+                for mode in ("max", "min"):
+                    with self.subTest(dimension=dimension, case=case, mode=mode):
+                        ref = linprog(-c if mode == "max" else c,
+                                      A_ub=A, b_ub=b, bounds=(0, None), method="highs")
+                        self.assertTrue(ref.success, ref.message)
+                        values, _, _ = simplex(c, A, b, mode)
+                        x = np.array([values[f"x{i+1}"] for i in range(dimension)])
+                        self.assertTrue(np.all(x >= -1e-8))
+                        self.assertTrue(np.all(A @ x <= b + 1e-8))
+                        np.testing.assert_allclose(c @ x, -ref.fun if mode == "max" else ref.fun,
+                                                   rtol=1e-7, atol=1e-7)
+
+    def test_degenerate_feasible_case(self):
+        values, _, _ = simplex([1, 1], [[1, 0], [0, 1], [1, 1]], [0, 2, 2])
+        self.assertAlmostEqual(values["x1"], 0)
+        self.assertAlmostEqual(values["x2"], 2)
