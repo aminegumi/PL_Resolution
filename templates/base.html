@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Simplex Solver{% endblock %}</title>
+  <style>
+    :root{font-family:system-ui,sans-serif;color:#17233a;background:#f1f5f9;line-height:1.55}
+    *{box-sizing:border-box} body{margin:0} header{background:#14263f;color:#fff;padding:22px max(24px,calc((100vw - 1060px)/2))}
+    header p{margin:0;color:#cbd5e1;font-size:.92rem} main{max-width:1060px;margin:32px auto;padding:0 24px}
+    h1{font-size:clamp(1.7rem,3vw,2.4rem);line-height:1.15;margin:0 0 12px} h2{font-size:1.2rem;margin:0 0 14px}
+    .muted{color:#52647a}.panel{background:white;border:1px solid #dce4ef;border-radius:12px;padding:24px;margin:20px 0}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+    label{display:block;font-weight:600;margin:0 0 6px} input,select{width:100%;padding:10px 12px;border:1px solid #9baac0;border-radius:6px;background:white;font:inherit;color:inherit}
+    input:focus,select:focus,button:focus,a:focus{outline:3px solid #91c6ff;outline-offset:2px}
+    button,.button{display:inline-block;padding:10px 16px;border:1px solid #164da0;border-radius:7px;background:#164da0;color:white;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+    .secondary{background:white;color:#164da0}.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+    .row{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin:12px 0}.metric{font-size:2rem;font-weight:700;color:#164da0;font-variant-numeric:tabular-nums}
+    .scroll{overflow-x:auto} table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums} th,td{padding:10px;text-align:right;border-bottom:1px solid #e2e8f0} th{background:#edf3fa}
+    footer{max-width:1060px;margin:30px auto;padding:0 24px;color:#52647a;font-size:.85rem}
+  </style>
+</head>
+<body>
+<header><strong>Simplex Solver</strong><p>Optimisation linéaire · démonstration pédagogique</p></header>
+<main>{% block content %}{% endblock %}</main>
+<footer>NumPy · Django · domaine pris en charge : Ax ≤ b, x ≥ 0, b ≥ 0</footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>

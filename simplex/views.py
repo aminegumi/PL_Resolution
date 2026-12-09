@@ -10,6 +10,9 @@ def simplex_view(request):
             num_vars = int(request.POST['num_vars'])
             num_constraints = int(request.POST['num_constraints'])
             
+            if not (1 <= num_vars <= 30 and 1 <= num_constraints <= 30):
+                return HttpResponse('Dimensions must be between 1 and 30.', status=400)
+
             # Convertir les coefficients de la fonction objectif en liste de floats
             c = list(map(float, request.POST['c'].split(',')))
             A = []
