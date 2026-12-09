@@ -1,51 +1,37 @@
-# Linear Programming & Simplex Solver
+# Linear Programming & Two-Phase Simplex Solver
 
-Educational web application for exploring linear programming and the simplex tableau method with NumPy and Django.
+Educational NumPy implementation of the primal simplex tableau method, with a Django web demonstration. SciPy HiGHS is used only in tests, not in the solver.
 
-## Mathematical scope
-The initial tableau uses slack variables for constraints of the form Ax ≤ b with x ≥ 0 and a nonnegative right-hand side. The interface offers maximization and minimization; minimization behavior requires verification. A general Phase I feasibility algorithm is not implemented.
+## Scope
 
-## Implementation
-- [Algorithm](simplex/simplex_algorithm.py): initialization, pivot selection, minimum ratio test and tableau updates.
-- [Django view](simplex/views.py): form handling and result formatting.
-- templates/: input and results pages.
+Optimize a linear objective (max or min) subject to linear <=, >= or = constraints, signed right-hand sides and nonnegative decision variables. Phase I introduces artificial variables and tests feasibility; Phase II optimizes the original objective after removing artificial columns. Bland's pivot rule addresses cycling in exact arithmetic. Numerical tolerances, a pivot limit and final feasibility/objective checks avoid reporting an optimum on detected numerical failure.
 
-## Interactive demonstration
+The UI supports up to 30 variables and 30 constraints, finite coefficient magnitudes up to 1e8 and displays at most 60 pivot snapshots. Infeasible, unbounded and inconclusive problems have distinct status pages.
 
-The browser workflow verifies the sample problem (objective 10) using Chromium. Genuine input and results screenshots are downloadable as the `simplex-demo-screenshots` artifact from [the successful workflow](https://github.com/aminegumi/linear-programming-solver/actions/runs/48318970133) (30-day retention).
+## Run locally
 
-## Local setup
 ```bash
 python -m pip install -r requirements.txt
 python manage.py migrate
-python manage.py runserver
+python manage.py runserver 127.0.0.1:8000
 ```
-Use a Python 3.12 virtual environment. The automated workflow verifies installation and Django checks; interactive use has not been independently verified.
 
-## Reference test case
-Maximize 3x₁ + 2x₂ subject to x₁ + x₂ ≤ 4, x₁ ≤ 2, x₂ ≤ 3 and nonnegative variables. The mathematical optimum is x₁ = 2, x₂ = 2, objective = 10. The solver's expected decision variables are covered by an automated regression test. The browser interface has not been independently exercised.
+Open http://127.0.0.1:8000. Load the original example (maximum 10) or the mixed-constraint example (minimum 4). Local demo only; do not expose Django's development server publicly. Set a private DJANGO_SECRET_KEY for any non-demo deployment.
 
-## Automated tests
-
-[Python tests](https://github.com/aminegumi/linear-programming-solver/actions/workflows/tests.yml) runs Django checks, the original seven regression tests and reference-solver comparisons, including a bounded maximum, a zero-pivot solution, unboundedness and invalid inputs.
+## Tests
 
 ```bash
+python -m pip install -r requirements-dev.txt
 python manage.py check
 python manage.py test simplex
 ```
 
-The initial CI run after correcting the validation code passed all seven tests.
+The test suite retains 60 seeded bounded feasible max/min comparisons, adds 120 mixed-constraint comparisons with HiGHS, and covers redundant equalities, signed RHS, infeasibility, unboundedness, Beale's cycling example, iteration limits and HTTP status pages. The Chromium workflow exercises the two examples and an infeasible input and saves real screenshots. Consult the current [CI runs](https://github.com/aminegumi/linear-programming-solver/actions) for observed outcomes.
 
-## Reference validation
+## Implementation and limits
 
-The test suite compares the custom solver with SciPy's HiGHS implementation on 60 deterministic bounded feasible LP cases: 30 generated problems, each tested for maximization and minimization (2, 3 and 5 variables). It checks nonnegativity, feasibility and objective agreement to an absolute and relative tolerance of 1e-7 for the objective. All comparisons passed in [GitHub Actions](https://github.com/aminegumi/linear-programming-solver/actions/runs/48316260910). This is validation of the tested domain, not a proof of universal correctness.
+- [Two-phase algorithm](simplex/simplex_algorithm.py)
+- [Mathematical notes](docs/algorithm.md)
+- [Regression and reference tests](simplex/tests.py)
 
-To reproduce the expanded suite:
-
-```bash
-python -m pip install -r requirements-dev.txt
-python manage.py test simplex
-```
-
-## Known limitations
-Negative right-hand sides are rejected rather than handled with a Phase I method. Further work includes numerical tolerances, anti-cycling safeguards, broader reference-solver coverage and testing of minimization and the browser UI.
+This is a dense educational tableau solver, not a replacement for a production optimization library. It does not support free variables, integer programming, sparse large-scale optimization, rigorous infeasibility certificates or comprehensive numerical scaling. Floating-point tolerances can affect classification of ill-conditioned problems; the validation covers the tested domains only.
