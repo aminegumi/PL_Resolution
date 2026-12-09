@@ -10,6 +10,10 @@ The initial tableau uses slack variables for constraints of the form Ax ≤ b wi
 - [Django view](simplex/views.py): form handling and result formatting.
 - templates/: input and results pages.
 
+## Interactive demonstration
+
+The browser workflow verifies the sample problem (objective 10) using Chromium. Genuine input and results screenshots are downloadable as the `simplex-demo-screenshots` artifact from [the successful workflow](https://github.com/aminegumi/PL_Resolution/actions/runs/48318970133) (30-day retention).
+
 ## Local setup
 ```bash
 python -m pip install -r requirements.txt
