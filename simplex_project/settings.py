@@ -21,12 +21,13 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-te-n@rec=v)#%_a1dz*z1q%(=!sovs*txr)7(&&pan6%h=uvlr'
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'local-demo-only-not-a-production-secret')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DJANGO_DEBUG', '0') == '1'
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'testserver']
+DATA_UPLOAD_MAX_MEMORY_SIZE = 64 * 1024
 
 
 # Application definition

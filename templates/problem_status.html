@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Simplex Solver — Statut{% endblock %}
+{% block content %}
+<section class="panel"><h1>{{ heading }}</h1><p role="status">{{ message }}</p>
+<a class="button" href="{% url 'simplex_view' %}">Nouveau problème</a></section>
+{% endblock %}

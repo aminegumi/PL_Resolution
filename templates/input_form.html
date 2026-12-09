@@ -2,7 +2,7 @@
 {% block title %}Simplex Solver — Nouveau problème{% endblock %}
 {% block content %}
 <h1>Résoudre un problème linéaire</h1>
-<p class="muted">Définissez une fonction objectif et des contraintes de type ≤. Suivez chaque étape du pivot du Simplexe.</p>
+<p class="muted">Définissez une fonction objectif et des contraintes ≤, ≥ ou =. Suivez chaque étape du pivot du Simplexe.</p>
 <form method="post" action="{% url 'simplex_view' %}">
   {% csrf_token %}
   <section class="panel">
@@ -15,10 +15,10 @@
     <div id="variables_input" style="margin-top:16px"></div>
   </section>
   <section class="panel">
-    <h2>2. Contraintes Ax ≤ b</h2>
-    <p class="muted">Séparez les coefficients par une virgule. Le second membre doit être positif ou nul.</p>
+    <h2>2. Contraintes linéaires</h2>
+    <p class="muted">Séparez les coefficients par une virgule. Les seconds membres négatifs sont acceptés. Toutes les variables sont non négatives.</p>
     <div id="constraints_input"></div>
-    <div class="actions"><button type="submit">Résoudre</button><button type="button" class="secondary" id="example">Charger un exemple</button></div>
+    <div class="actions"><button type="submit">Résoudre</button><button type="button" class="secondary" id="example">Charger un exemple</button><button type="button" class="secondary" id="phase-example">Exemple en deux phases</button></div>
   </section>
 </form>
 {% endblock %}
@@ -31,7 +31,7 @@ function generateFields() {
   document.getElementById('variables_input').innerHTML = '<label for="objective">Coefficients de c</label><input id="objective" name="c" required placeholder="' + placeholder + '">';
   document.getElementById('constraints_input').innerHTML = Array.from({length:count}, (_,j) => {
     const i=j+1;
-    return '<div class="row"><div><label for="a'+i+'">Contrainte '+i+' : coefficients</label><input id="a'+i+'" name="A'+i+'" placeholder="'+placeholder+'" required></div><div><label for="b'+i+'">Second membre (≤)</label><input id="b'+i+'" name="b'+i+'" type="number" min="0" step="any" required></div></div>';
+    return '<div class="row"><div><label for="a'+i+'">Contrainte '+i+' : coefficients</label><input id="a'+i+'" name="A'+i+'" placeholder="'+placeholder+'" required></div><div><label for="b'+i+'">Relation et second membre</label><select aria-label="Relation '+i+'" name="sense'+i+'" id="sense'+i+'"><option value="&lt;=">≤</option><option value="&gt;=">≥</option><option value="=">=</option></select><input id="b'+i+'" name="b'+i+'" type="number" step="any" required></div></div>';
   }).join('');
 }
 v.addEventListener('change', generateFields); m.addEventListener('change', generateFields);
@@ -41,6 +41,15 @@ document.getElementById('example').addEventListener('click', () => {
   document.getElementById('objective').value='3,2';
   [['1,1','4'],['1,0','2'],['0,1','3']].forEach(([a,b],j)=>{
     document.getElementById('a'+(j+1)).value=a; document.getElementById('b'+(j+1)).value=b;
+  });
+});
+document.getElementById('phase-example').addEventListener('click', () => {
+  v.value=2; m.value=3; generateFields();
+  document.getElementById('optimization_type').value='min';
+  document.getElementById('objective').value='2,1';
+  [['1,1','3','>='],['1,0','1','>='],['0,1','4','<=']].forEach(([a,b,op],j)=>{
+    document.getElementById('a'+(j+1)).value=a; document.getElementById('b'+(j+1)).value=b;
+    document.getElementById('sense'+(j+1)).value=op;
   });
 });
 generateFields();

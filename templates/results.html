@@ -10,11 +10,12 @@
   {% endfor %}
 </section>
 <h2>Tableaux intermédiaires</h2>
+{% if trace_truncated %}<p>Trace limitée aux 60 premiers pivots. Le résultat final est calculé séparément.</p>{% endif %}
 {% for iteration in iterations %}
 <section class="panel">
-  <h2>Itération {{ forloop.counter }}</h2>
+  <h2>Itération {{ forloop.counter }} · Phase {{ iteration.phase }}</h2>
   <div class="scroll"><table>
-    <thead><tr>{% for var in all_vars %}<th scope="col">{{ var }}</th>{% endfor %}<th scope="col">b</th></tr></thead>
+    <thead><tr>{% for var in iteration.column_names %}<th scope="col">{{ var }}</th>{% endfor %}<th scope="col">b</th></tr></thead>
     <tbody>{% for row in iteration.tableau %}<tr>{% for cell in row %}<td>{{ cell|floatformat:2 }}</td>{% endfor %}</tr>{% endfor %}</tbody>
   </table></div>
   <p class="muted">Base : {% for var,value in iteration.basic_and_values %}{{ var }} = {{ value|floatformat:2 }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
