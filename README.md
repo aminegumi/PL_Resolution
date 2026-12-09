@@ -26,7 +26,7 @@ python manage.py check
 python manage.py test simplex
 ```
 
-The test suite retains 60 seeded bounded feasible max/min comparisons, adds 120 mixed-constraint comparisons with HiGHS, and covers redundant equalities, signed RHS, infeasibility, unboundedness, Beale's cycling example, iteration limits and HTTP status pages. The Chromium workflow exercises the two examples and an infeasible input and saves real screenshots. Consult the current [CI runs](https://github.com/aminegumi/linear-programming-solver/actions) for observed outcomes.
+The test suite retains 60 seeded bounded feasible max/min comparisons, adds 120 mixed-constraint comparisons with HiGHS, and covers redundant equalities, signed RHS, infeasibility, unboundedness, Beale's cycling example, iteration limits and HTTP status pages. The Chromium workflow exercises the two examples and an infeasible input and saves real screenshots. The [verified run](https://github.com/aminegumi/linear-programming-solver/actions/runs/48353349752) passed 15 Django tests, 180 HiGHS comparisons (including 120 mixed-constraint cases), and the Chromium workflow. [PR #6](https://github.com/aminegumi/linear-programming-solver/pull/6) was merged after both jobs passed. The browser artifact contains screenshots of the original example, mixed-constraint solution and infeasible status (30-day retention).
 
 ## Implementation and limits
 
